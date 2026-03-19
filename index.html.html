@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<title>কত টাকা সালামি দিবো</title>
+
+<!-- Google Font: Hind Siliguri -->
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: 'Hind Siliguri', sans-serif;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: radial-gradient(circle at top, #1a1a1a, #000);
+  color: white;
+}
+
+.app {
+  background: rgba(255,255,255,0.05);
+  backdrop-filter: blur(15px);
+  border-radius: 20px;
+  padding: 25px;
+  width: 380px;
+  text-align: center;
+  box-shadow: 0 0 40px rgba(0,0,0,0.8);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+h2 {
+  margin-bottom: 15px;
+  font-weight: 700;
+  font-size: 22px;
+  color: #fff;
+}
+
+.progress-bar {
+  height: 6px;
+  background: #222;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 15px;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg,#00f2fe,#4facfe);
+  transition: 0.4s;
+}
+
+.question {
+  font-size: 19px;
+  margin: 20px 0;
+  color: #ddd;
+  font-weight: 500;
+}
+
+.btn {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  padding: 12px;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.25s;
+  font-weight: 600;
+}
+
+.yes {
+  background: linear-gradient(135deg,#00c853,#69f0ae);
+  color: black;
+}
+
+.no {
+  background: linear-gradient(135deg,#d50000,#ff5252);
+  color: white;
+}
+
+.btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 15px rgba(255,255,255,0.2);
+}
+
+.result-card {
+  background: rgba(255,255,255,0.07);
+  border-radius: 15px;
+  padding: 20px;
+  margin-top: 15px;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.result-card h3 {
+  margin-bottom: 10px;
+  font-weight: 700;
+  font-size: 20px;
+}
+
+.answers {
+  text-align: left;
+  font-size: 14px;
+  margin-top: 10px;
+}
+
+.correct {
+  color: #00e676;
+}
+
+.wrong {
+  color: #ff5252;
+}
+
+.screenshot-btn {
+  margin-top: 15px;
+  background: linear-gradient(135deg,#00f2fe,#4facfe);
+  color: black;
+  font-weight: 600;
+}
+
+footer {
+  margin-top: 15px;
+  font-size: 12px;
+  color: #888;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app" id="capture">
+  <h2>কত টাকা সালামি দিবো</h2>
+
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <div class="question" id="question"></div>
+
+  <button class="btn yes" onclick="answer('yes')">Yes</button>
+  <button class="btn no" onclick="answer('no')">No</button>
+
+  <div id="resultSection"></div>
+
+  <footer>
+    This is just made for personal use, knock me to get the script<br>
+    -Hephaestus_Farhan
+  </footer>
+</div>
+
+<script>
+const questions = [
+"আমার পুরো নাম জানেন?",
+"আমার ইউনিভার্সিটি জানেন?",
+"আমার সেশন জানেন?",
+"আমার সাথে চা খেয়েছেন?",
+"আমি আপনাকে কখনো ট্রিট দিয়েছিলাম?",
+"আপনার পুরো নাম আমি জানি?",
+"গত ২ মাসে আপনার সাথে দেখা হয়েছিল আমার?",
+"আপনার সাথে আমার ছবি আছে?"
+];
+
+const correctAnswers = Array(8).fill("yes");
+
+let current = 0;
+let yesCount = 0;
+let userAnswers = [];
+
+const sound = new Audio("https://www.soundjay.com/buttons/sounds/button-3.mp3");
+
+function loadQuestion() {
+  document.getElementById("question").innerText = questions[current];
+  updateProgress();
+}
+
+function updateProgress() {
+  let percent = (current / 8) * 100;
+  document.getElementById("progressFill").style.width = percent + "%";
+}
+
+function answer(ans) {
+  userAnswers.push(ans);
+  if (ans === "yes") yesCount++;
+  current++;
+
+  if (current < questions.length) {
+    loadQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.querySelector(".yes").style.display = "none";
+  document.querySelector(".no").style.display = "none";
+  document.getElementById("question").style.display = "none";
+
+  let message = "";
+
+  if (yesCount === 8) {
+    message = "🎉 ১০০ টাকা সালামি!";
+    confetti();
+    sound.play();
+  } else if (yesCount === 7) {
+    message = "৫০ টাকা";
+  } else if (yesCount === 6) {
+    message = "৩০ টাকা";
+  } else if (yesCount === 5) {
+    message = "২০ টাকা";
+  } else if (yesCount === 4) {
+    message = "১৫ টাকা";
+  } else if (yesCount === 3) {
+    message = "১০ টাকা";
+  } else if (yesCount === 2) {
+    message = "৯.৯০ টাকা";
+  } else {
+    message = "মিরপুর ১২ এসে দেখা করেন 😄";
+  }
+
+  let review = "";
+  for (let i = 0; i < 8; i++) {
+    let correct = userAnswers[i] === correctAnswers[i];
+    review += `<div class="${correct ? 'correct' : 'wrong'}">
+      ${i+1}. ${questions[i]} → ${userAnswers[i]}
+    </div>`;
+  }
+
+  document.getElementById("resultSection").innerHTML = `
+    <div class="result-card">
+      <h3>${message}</h3>
+      <div class="answers">${review}</div>
+      <button class="btn screenshot-btn" onclick="takeScreenshot()">📸 Screenshot</button>
+    </div>
+  `;
+
+  saveResult();
+}
+
+function takeScreenshot() {
+  html2canvas(document.getElementById("capture")).then(canvas => {
+    let link = document.createElement("a");
+    link.download = "result.png";
+    link.href = canvas.toDataURL();
+    link.click();
+  });
+}
+
+function saveResult() {
+  let data = {
+    answers: userAnswers,
+    score: yesCount,
+    time: new Date().toLocaleString()
+  };
+
+  let all = JSON.parse(localStorage.getItem("results") || "[]");
+  all.push(data);
+  localStorage.setItem("results", JSON.stringify(all));
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
